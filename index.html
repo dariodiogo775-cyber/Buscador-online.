@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SearchHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-deep: #03045e;
+    --blue-mid: #0077b6;
+    --blue-bright: #00b4d8;
+    --blue-light: #90e0ef;
+    --accent: #48cae4;
+    --glow: 0 0 20px rgba(0,180,216,0.5);
+    --glow-strong: 0 0 40px rgba(0,180,216,0.8);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--blue-deep);
+    font-family: 'Exo 2', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(0,119,182,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(0,180,216,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(72,202,228,0.15) 0%, transparent 50%);
+    z-index: 0;
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse { 0%{opacity:.7} 100%{opacity:1} }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,216,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,216,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 480px;
+    padding: 20px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 20px;
+  }
+
+  /* LOGO */
+  .logo { text-align: center; }
+  .logo-icon {
+    font-size: 3rem; display: block;
+    filter: drop-shadow(0 0 12px rgba(0,180,216,0.9));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .logo-title {
+    font-weight: 900; font-size: 2.4rem; letter-spacing: 3px;
+    background: linear-gradient(135deg, #fff 30%, var(--blue-bright) 70%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    text-transform: uppercase;
+  }
+  .logo-sub {
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    color: var(--blue-light); letter-spacing: 5px; text-transform: uppercase;
+    opacity: 0.8; margin-top: 2px;
+  }
+
+  /* HOME SCREEN */
+  #homeScreen { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .home-label {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--blue-light); letter-spacing: 4px; text-transform: uppercase; opacity: 0.7;
+  }
+
+  /* APP GRID */
+  .app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+
+  .app-btn {
+    position: relative;
+    background: rgba(0,119,182,0.12);
+    border: 1px solid rgba(0,180,216,0.3);
+    border-radius: 20px; padding: 22px 16px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    backdrop-filter: blur(12px); overflow: hidden; color: white; outline: none;
+  }
+  .app-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,180,216,0.12), transparent);
+    opacity: 0; transition: opacity 0.3s; border-radius: 20px;
+  }
+  .app-btn:hover::before, .app-btn.active::before { opacity: 1; }
+  .app-btn:hover { transform: translateY(-4px) scale(1.03); border-color: var(--blue-bright); box-shadow: var(--glow); }
+  .app-btn.active { border-color: var(--accent); box-shadow: var(--glow-strong); transform: scale(1.02); background: rgba(0,180,216,0.18); }
+  .app-btn .btn-icon { font-size: 2.2rem; line-height: 1; transition: transform 0.3s; }
+  .app-btn:hover .btn-icon { transform: scale(1.15) rotate(-5deg); }
+  .app-btn.active .btn-icon { transform: scale(1.1); }
+  .app-btn .btn-name { font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; }
+  .app-btn .btn-tag { font-family:'Space Mono',monospace; font-size:.55rem; color:var(--blue-light); letter-spacing:2px; text-transform:uppercase; opacity:.7; }
+  .app-btn .sel-dot {
+    position: absolute; top: 10px; right: 12px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .app-btn.active .sel-dot { opacity: 1; }
+
+  .app-btn-wide {
+    grid-column: 1 / -1; flex-direction: row;
+    justify-content: center; gap: 14px; padding: 18px 24px;
+  }
+  .app-btn-wide .btn-icon { font-size: 1.8rem; }
+
+  /* ADVANCE BUTTON */
+  .advance-btn {
+    width: 100%; padding: 17px;
+    border-radius: 50px;
+    font-family: 'Exo 2', sans-serif; font-weight: 700;
+    font-size: 1rem; letter-spacing: 3px; text-transform: uppercase;
+    transition: all 0.45s ease;
+    position: relative; overflow: hidden;
+    /* Estado inicial: apagado */
+    background: rgba(60,70,110,0.4);
+    border: 1.5px solid rgba(100,120,180,0.25);
+    color: rgba(200,220,255,0.35);
+    cursor: default;
+  }
+  .advance-btn.ready {
+    /* Estado ativo: azul brilhante */
+    background: linear-gradient(135deg, #0077b6, #00b4d8, #48cae4);
+    border-color: transparent;
+    color: white;
+    cursor: pointer;
+    animation: pulseBtn 1.8s ease-in-out infinite;
+    box-shadow: 0 0 30px rgba(0,180,216,0.7), 0 4px 20px rgba(0,119,182,0.5);
+  }
+  @keyframes pulseBtn {
+    0%,100% { box-shadow: 0 0 25px rgba(0,180,216,0.6), 0 4px 20px rgba(0,119,182,0.4); }
+    50%      { box-shadow: 0 0 55px rgba(0,180,216,1),   0 6px 30px rgba(0,119,182,0.8); }
+  }
+  .advance-btn.ready:hover { transform: translateY(-2px); }
+  .advance-btn.ready:active { transform: scale(0.97); }
+
+  /* SEARCH SCREEN */
+  #searchScreen {
+    width: 100%; display: none; flex-direction: column; align-items: center; gap: 20px;
+    animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(30px) scale(0.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+  .selected-app-card {
+    width: 100%;
+    background: rgba(0,119,182,0.15); border: 1px solid rgba(0,180,216,0.4);
+    border-radius: 18px; padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px; backdrop-filter: blur(12px);
+  }
+  .app-icon-big { font-size: 2rem; }
+  .app-info { flex: 1; }
+  .app-info-name { font-weight: 700; font-size: 1rem; color: white; }
+  .app-info-hint { font-family:'Space Mono',monospace; font-size:.6rem; color:var(--blue-light); letter-spacing:2px; opacity:.8; }
+
+  .change-btn {
+    background: rgba(0,180,216,0.15); border: 1px solid rgba(0,180,216,0.35);
+    border-radius: 10px; color: var(--blue-light);
+    font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:1px;
+    padding: 6px 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .change-btn:hover { background: rgba(0,180,216,0.3); color: white; }
+
+  .search-wrap { width: 100%; position: relative; }
+  .search-input {
+    width: 100%; padding: 18px 60px 18px 22px;
+    background: rgba(0,10,40,0.6); border: 1.5px solid rgba(0,180,216,0.35);
+    border-radius: 50px; font-family:'Exo 2',sans-serif; font-size: 1rem;
+    color: white; outline: none; transition: all 0.3s; backdrop-filter: blur(12px);
+  }
+  .search-input::placeholder { color: rgba(144,224,239,0.5); }
+  .search-input:focus { border-color: var(--blue-bright); box-shadow: var(--glow); }
+
+  .search-icon-btn {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue-bright));
+    border: none; border-radius: 50%; width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.1rem; transition: all 0.2s;
+  }
+  .search-icon-btn:hover { transform: translateY(-50%) scale(1.1); box-shadow: var(--glow); }
+
+  .search-go-btn {
+    width: 100%; padding: 18px;
+    background: linear-gradient(135deg, #0077b6, #00b4d8, #48cae4);
+    background-size: 200% 200%; animation: gradShift 3s ease infinite;
+    border: none; border-radius: 50px;
+    font-family:'Exo 2',sans-serif; font-weight: 900; font-size: 1.05rem;
+    letter-spacing: 4px; text-transform: uppercase; color: white;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 6px 30px rgba(0,119,182,0.5);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  @keyframes gradShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  .search-go-btn:hover { transform: translateY(-3px); box-shadow: var(--glow-strong); }
+  .search-go-btn:active { transform: scale(0.97); }
+
+  .suggestions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .suggestion-chip {
+    background: rgba(0,119,182,0.15); border: 1px solid rgba(0,180,216,0.25);
+    border-radius: 20px; padding: 6px 14px; font-size: 0.75rem;
+    color: var(--blue-light); cursor: pointer; transition: all 0.2s;
+    font-family:'Space Mono',monospace;
+  }
+  .suggestion-chip:hover { background: rgba(0,180,216,0.25); border-color: var(--blue-bright); color: white; transform: translateY(-1px); }
+
+  .divider {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    color: rgba(144,224,239,0.3); font-size: 0.6rem;
+    font-family:'Space Mono',monospace; letter-spacing: 2px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,180,216,0.3), transparent);
+  }
+
+  /* WhatsApp */
+  .wa-buttons { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .wa-btn {
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; border-radius: 18px; text-decoration: none;
+    border: 1.5px solid; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    backdrop-filter: blur(12px); position: relative; overflow: hidden;
+  }
+  .wa-group  { background: rgba(37,211,102,0.1); border-color: rgba(37,211,102,0.35); }
+  .wa-contact{ background: rgba(37,211,102,0.07); border-color: rgba(37,211,102,0.25); }
+  .wa-btn::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, rgba(37,211,102,0.15), transparent);
+    opacity:0; transition:opacity 0.3s;
+  }
+  .wa-btn:hover::before { opacity: 1; }
+  .wa-btn:hover { transform: translateY(-3px) scale(1.02); border-color: rgba(37,211,102,0.7); box-shadow: 0 0 20px rgba(37,211,102,0.3); }
+  .wa-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .wa-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .wa-main { font-weight: 700; font-size: 0.9rem; color: #fff; letter-spacing: 0.5px; }
+  .wa-sub  { font-family:'Space Mono',monospace; font-size:.58rem; color:rgba(37,211,102,0.8); letter-spacing:1.5px; }
+  .wa-arrow{ font-size:1rem; color:rgba(37,211,102,0.6); transition:transform 0.2s; }
+  .wa-btn:hover .wa-arrow { transform: translateX(4px); color: rgba(37,211,102,1); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(0,10,40,0.95); border: 1px solid var(--blue-bright);
+    border-radius: 50px; padding: 12px 24px; color: var(--blue-light);
+    font-family:'Space Mono',monospace; font-size:.75rem; letter-spacing:1px;
+    box-shadow: var(--glow); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 100; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 380px) {
+    .logo-title { font-size: 2rem; }
+    .app-btn { padding: 18px 12px 14px; }
+    .app-btn .btn-icon { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">
+    <span class="logo-icon">🔭</span>
+    <div class="logo-title">SearchHub</div>
+    <div class="logo-sub">busca inteligente · v2.0</div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen">
+    <div class="home-label">↓ escolha a plataforma</div>
+
+    <div class="app-grid">
+      <button class="app-btn" data-app="chrome" onclick="selectApp(this)">
+        <div class="sel-dot"></div>
+        <span class="btn-icon">🌐</span>
+        <span class="btn-name">Chrome</span>
+        <span class="btn-tag">Web Search</span>
+      </button>
+
+      <button class="app-btn" data-app="tiktok" onclick="selectApp(this)">
+        <div class="sel-dot"></div>
+        <span class="btn-icon">🎵</span>
+        <span class="btn-name">TikTok</span>
+        <span class="btn-tag">Short Videos</span>
+      </button>
+
+      <button class="app-btn" data-app="playstore" onclick="selectApp(this)">
+        <div class="sel-dot"></div>
+        <span class="btn-icon">🛒</span>
+        <span class="btn-name">Play Store</span>
+        <span class="btn-tag">Apps & Games</span>
+      </button>
+
+      <button class="app-btn" data-app="instagram" onclick="selectApp(this)">
+        <div class="sel-dot"></div>
+        <span class="btn-icon">📸</span>
+        <span class="btn-name">Instagram</span>
+        <span class="btn-tag">Photos & Reels</span>
+      </button>
+
+      <button class="app-btn app-btn-wide" data-app="youtube" onclick="selectApp(this)">
+        <div class="sel-dot"></div>
+        <span class="btn-icon">🎬</span>
+        <span class="btn-name">YouTube</span>
+        <span class="btn-tag">Videos & Streams</span>
+      </button>
+    </div>
+
+    <button class="advance-btn" id="advanceBtn" onclick="goToSearch()">
+      Avançar →
+    </button>
+
+    <div class="wa-buttons">
+      <a class="wa-btn wa-group" href="https://chat.whatsapp.com/JSO36qqifoABE1Zm80rZgI?mode=gi_t" target="_blank">
+        <span class="wa-icon">💬</span>
+        <div class="wa-text">
+          <span class="wa-main">Entrar no Nosso Grupo</span>
+          <span class="wa-sub">WhatsApp · Comunidade</span>
+        </div>
+        <span class="wa-arrow">→</span>
+      </a>
+      <a class="wa-btn wa-contact" href="https://wa.me/861987844" target="_blank">
+        <span class="wa-icon">📞</span>
+        <div class="wa-text">
+          <span class="wa-main">Entrar em Contato</span>
+          <span class="wa-sub">WhatsApp · 861 987 844</span>
+        </div>
+        <span class="wa-arrow">→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- SEARCH SCREEN -->
+  <div id="searchScreen">
+    <div class="selected-app-card">
+      <span class="app-icon-big" id="selectedIcon">🌐</span>
+      <div class="app-info">
+        <div class="app-info-name" id="selectedName">Chrome</div>
+        <div class="app-info-hint">pesquisando em · <span id="selectedHint">Google Search</span></div>
+      </div>
+      <button class="change-btn" onclick="goBack()">← Trocar</button>
+    </div>
+
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="text"
+        placeholder="O que você quer buscar?"
+        onkeydown="if(event.key==='Enter') doSearch()"
+        oninput="updateSuggestions()" />
+      <button class="search-icon-btn" onclick="doSearch()">🔍</button>
+    </div>
+
+    <div class="suggestions" id="suggestions"></div>
+    <div class="divider">ou</div>
+
+    <button class="search-go-btn" onclick="doSearch()">
+      🚀 Buscar Agora
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const apps = {
+    chrome:    { name:'Chrome',     icon:'🌐', hint:'Google Search',      url: q=>`https://www.google.com/search?q=${encodeURIComponent(q)}`,                              suggestions:['Notícias hoje','Tempo agora','Traduzir texto','YouTube'] },
+    tiktok:    { name:'TikTok',     icon:'🎵', hint:'TikTok Search',       url: q=>`https://www.tiktok.com/search?q=${encodeURIComponent(q)}`,                              suggestions:['Dance trends','Receitas fáceis','Humor','Fitness'] },
+    playstore: { name:'Play Store', icon:'🛒', hint:'Google Play',         url: q=>`https://play.google.com/store/search?q=${encodeURIComponent(q)}&c=apps`,               suggestions:['Jogos grátis','Editores de foto','VPN','Música offline'] },
+    instagram: { name:'Instagram',  icon:'📸', hint:'Instagram Explore',   url: q=>`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(q)}`,         suggestions:['#travel','Fotografia','Moda 2025','Fitness'] },
+    youtube:   { name:'YouTube',    icon:'🎬', hint:'YouTube Search',      url: q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,                suggestions:['Música ao vivo','Tutoriais','Podcasts','Filmes grátis'] }
+  };
+
+  let currentApp = null;
+
+  function selectApp(btn) {
+    document.querySelectorAll('.app-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentApp = btn.dataset.app;
+    // Acende o botão Avançar
+    document.getElementById('advanceBtn').classList.add('ready');
+  }
+
+  function goToSearch() {
+    if (!currentApp) {
+      showToast('👆 Selecione uma plataforma primeiro!');
+      return;
+    }
+    const app = apps[currentApp];
+    document.getElementById('selectedIcon').textContent = app.icon;
+    document.getElementById('selectedName').textContent = app.name;
+    document.getElementById('selectedHint').textContent = app.hint;
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchInput').placeholder = `Buscar no ${app.name}...`;
+    updateSuggestions();
+    document.getElementById('homeScreen').style.display = 'none';
+    document.getElementById('searchScreen').style.display = 'flex';
+    setTimeout(() => document.getElementById('searchInput').focus(), 400);
+  }
+
+  function goBack() {
+    document.getElementById('searchScreen').style.display = 'none';
+    document.getElementById('homeScreen').style.display = 'flex';
+  }
+
+  function updateSuggestions() {
+    if (!currentApp) return;
+    const q = document.getElementById('searchInput').value.trim();
+    const container = document.getElementById('suggestions');
+    if (q.length > 0) { container.innerHTML = ''; return; }
+    container.innerHTML = apps[currentApp].suggestions.map(s =>
+      `<button class="suggestion-chip" onclick="fillSearch('${s}')">${s}</button>`
+    ).join('');
+  }
+
+  function fillSearch(text) {
+    document.getElementById('searchInput').value = text;
+    document.getElementById('suggestions').innerHTML = '';
+  }
+
+  function doSearch() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) { showToast('⚠️ Digite algo para buscar!'); document.getElementById('searchInput').focus(); return; }
+    showToast(`🚀 Abrindo ${apps[currentApp].name}...`);
+    setTimeout(() => { window.location.href = apps[currentApp].url(q); }, 600);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
